@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Happy New Year 2027</title>
+  <meta name="description" content="A personalized New Year 2027 greeting with interactive fireworks. Enter any name to create and share a custom wishing link.">
+  <meta name="theme-color" content="#090d16">
+
+  <!-- Open Graph / Social Preview -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Happy New Year 2027">
+  <meta property="og:description" content="Wishing you light, warmth, and joyful beginnings in 2027. Tap to view your personalized greeting and fireworks.">
+  <meta property="og:url" content="https://dev-ai-builder.github.io/new-year-2027/">
+  <meta property="og:image" content="https://dev-ai-builder.github.io/new-year-2027/og-preview.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Happy New Year 2027">
+  <meta name="twitter:description" content="Wishing you light, warmth, and joyful beginnings in 2027.">
+  <meta name="twitter:image" content="https://dev-ai-builder.github.io/new-year-2027/og-preview.jpg">
+
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Subtle ambient noise & nocturnal sky glow -->
+  <div class="sky-backdrop" aria-hidden="true"></div>
+  <div class="grain-overlay" aria-hidden="true"></div>
+  <canvas id="fireworks-canvas" aria-hidden="true"></canvas>
+
+  <!-- Minimal top bar -->
+  <header class="site-header">
+    <a class="brand" href="./" id="brand-link" aria-label="Happy New Year 2027 home">
+      <svg class="brand-mark" width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M12 2.5V7M12 17V21.5M2.5 12H7M17 12H21.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+        <path d="M5.6 5.6L8.4 8.4M15.6 15.6L18.4 18.4M18.4 5.6L15.6 8.4M8.4 15.6L5.6 18.4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" opacity="0.65"/>
+        <circle cx="12" cy="12" r="2" fill="currentColor"/>
+      </svg>
+      <span class="brand-year">2027</span>
+    </a>
+
+    <nav class="header-actions" aria-label="Page controls">
+      <button type="button" class="btn btn-ghost btn-sm" id="toggle-motion-btn">
+        <svg class="icon-pause" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <rect x="6" y="5" width="4" height="14" rx="1"/>
+          <rect x="14" y="5" width="4" height="14" rx="1"/>
+        </svg>
+        <svg class="icon-play" width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M7 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L8.5 4.64A1 1 0 0 0 7 5.5Z"/>
+        </svg>
+        <span id="toggle-motion-label">Pause</span>
+      </button>
+
+      <button type="button" class="btn btn-subtle btn-sm" id="open-editor-header-btn" command="show-modal" commandfor="editor-dialog">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 20h9"/>
+          <path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/>
+        </svg>
+        <span>Create link</span>
+      </button>
+    </nav>
+  </header>
+
+  <!-- Main editorial greeting stage -->
+  <main class="stage">
+    <section class="greeting-card" aria-labelledby="greeting-heading">
+      <p class="eyebrow" id="greeting-eyebrow">NEW YEAR&rsquo;S EVE &bull; 2027</p>
+
+      <h1 id="greeting-heading" class="greeting-title">
+        <span class="title-line">Happy New Year</span>
+        <span class="title-name" id="recipient-display">2027</span>
+      </h1>
+
+      <p class="greeting-message" id="message-display">
+        May the year ahead bring quiet peace, unexpected joy, and the courage to chase everything that lights you up.
+      </p>
+
+      <p class="greeting-sender" id="sender-display" hidden></p>
+
+      <!-- Live countdown (auto-switches to Welcome 2027 message at midnight) -->
+      <div class="countdown" id="countdown-panel" aria-live="polite" aria-label="Countdown to 2027">
+        <div class="countdown-unit">
+          <span class="countdown-value" id="cd-days">00</span>
+          <span class="countdown-label">Days</span>
+        </div>
+        <span class="countdown-sep" aria-hidden="true">:</span>
+        <div class="countdown-unit">
+          <span class="countdown-value" id="cd-hours">00</span>
+          <span class="countdown-label">Hours</span>
+        </div>
+        <span class="countdown-sep" aria-hidden="true">:</span>
+        <div class="countdown-unit">
+          <span class="countdown-value" id="cd-minutes">00</span>
+          <span class="countdown-label">Minutes</span>
+        </div>
+        <span class="countdown-sep" aria-hidden="true">:</span>
+        <div class="countdown-unit">
+          <span class="countdown-value" id="cd-seconds">00</span>
+          <span class="countdown-label">Seconds</span>
+        </div>
+      </div>
+
+      <p class="celebration-note" id="celebration-note" hidden>
+        Here&rsquo;s to fresh chapters and bright mornings in 2027.
+      </p>
+
+      <div class="cta-row">
+        <button type="button" class="btn btn-primary" id="open-editor-btn" command="show-modal" commandfor="editor-dialog">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+          </svg>
+          <span>Personalize &amp; Share</span>
+        </button>
+
+        <button type="button" class="btn btn-secondary" id="launch-burst-btn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M18.4 5.6l-2.8 2.8M8.4 15.6l-2.8 2.8"/>
+          </svg>
+          <span>Launch Fireworks</span>
+        </button>
+      </div>
+    </section>
+
+    <p class="sky-hint" id="sky-hint">Tap anywhere in the sky to launch a firework</p>
+  </main>
+
+  <!-- Auto Editor Modal Dialog (native <dialog>, light-dismiss enabled) -->
+  <dialog id="editor-dialog" class="editor-dialog" closedby="any" aria-labelledby="editor-title">
+    <div class="editor-shell">
+      <div class="editor-header">
+        <div>
+          <p class="editor-eyebrow">AUTO LINK EDITOR</p>
+          <h1 id="editor-title" class="editor-title">Create a Personal Wish Link</h1>
+        </div>
+        <form method="dialog">
+          <button type="submit" class="icon-close-btn" aria-label="Close editor">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <path d="M18 6 6 18M6 6l12 12"/>
+            </svg>
+          </button>
+        </form>
+      </div>
+
+      <div class="editor-body">
+        <!-- Live mini greeting preview -->
+        <div class="mini-preview" aria-label="Live greeting preview">
+          <span class="mini-eyebrow">LIVE PREVIEW</span>
+          <p class="mini-title">
+            Happy New Year, <em id="preview-name">Friend</em>
+          </p>
+          <p class="mini-message" id="preview-message"></p>
+          <p class="mini-sender" id="preview-sender" hidden></p>
+        </div>
+
+        <!-- Name & sender inputs -->
+        <div class="field-grid">
+          <div class="field">
+            <label for="recipient-input">Recipient&rsquo;s Name <span class="label-hint">updates the URL live</span></label>
+            <input
+              type="text"
+              id="recipient-input"
+              name="recipient"
+              placeholder="e.g. Aarav, Priya Sharma, Mom &amp; Dad"
+              autocomplete="off"
+              maxlength="60"
+              autofocus
+            >
+          </div>
+
+          <div class="field">
+            <label for="sender-input">From <span class="label-hint">optional</span></label>
+            <input
+              type="text"
+              id="sender-input"
+              name="sender"
+              placeholder="Your name"
+              autocomplete="name"
+              maxlength="40"
+            >
+          </div>
+        </div>
+
+        <!-- Message presets & custom wish -->
+        <div class="field">
+          <div class="field-label-row">
+            <label for="message-input">New Year Wish</label>
+            <div class="preset-group" role="group" aria-label="Message tones">
+              <button type="button" class="preset-chip" data-preset="0" aria-pressed="true">Warm</button>
+              <button type="button" class="preset-chip" data-preset="1" aria-pressed="false">Joyful</button>
+              <button type="button" class="preset-chip" data-preset="2" aria-pressed="false">Inspiring</button>
+              <button type="button" class="preset-chip" data-preset="3" aria-pressed="false">Short</button>
+            </div>
+          </div>
+          <textarea
+            id="message-input"
+            rows="2"
+            maxlength="240"
+            placeholder="Write your own New Year wish..."
+          ></textarea>
+        </div>
+
+        <!-- Generated custom sharing URL -->
+        <div class="url-section">
+          <div class="field-label-row">
+            <label for="share-url-output">Your Custom Sharing URL</label>
+            <div class="format-toggle" role="group" aria-label="URL format">
+              <button type="button" class="format-btn" id="fmt-path-btn" data-format="path" aria-pressed="true">Clean /name</button>
+              <button type="button" class="format-btn" id="fmt-query-btn" data-format="query" aria-pressed="false">Query ?to=</button>
+            </div>
+          </div>
+
+          <div class="url-box">
+            <input
+              type="text"
+              id="share-url-output"
+              class="url-input"
+              readonly
+              aria-describedby="url-format-hint"
+            >
+            <span class="copy-wrap">
+              <button
+                type="button"
+                id="copy-url-btn"
+                class="btn btn-primary btn-sm copy-button"
+                command="--copy"
+                commandfor="share-url-output"
+                aria-label="Copy custom sharing URL"
+              >
+                <svg class="icon-copy" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="9" y="9" width="13" height="13" rx="2"/>
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                </svg>
+                <svg class="icon-check" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M20 6 9 17l-5-5"/>
+                </svg>
+                <span class="copy-label">Copy</span>
+              </button>
+              <span class="copy-tip" role="status"></span>
+            </span>
+          </div>
+          <p class="field-hint" id="url-format-hint">
+            Uses a clean path like <code>github.io/Name</code>. Switch to <code>?to=</code> if a messaging app prefers direct links.
+          </p>
+        </div>
+
+        <!-- Quick share actions -->
+        <div class="editor-actions">
+          <button type="button" class="btn btn-subtle" id="apply-preview-btn">
+            Preview on Page
+          </button>
+          <a class="btn btn-whatsapp" id="whatsapp-share-link" href="https://wa.me/" target="_blank" rel="noopener noreferrer">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5Z"/>
+            </svg>
+            <span>Send on WhatsApp</span>
+          </a>
+          <button type="button" class="btn btn-subtle" id="native-share-btn" hidden>
+            Share&hellip;
+          </button>
+        </div>
+
+        <!-- Collapsible batch generator for sharing with many people -->
+        <details class="batch-details" id="batch-details">
+          <summary class="batch-summary">Create links for multiple people at once</summary>
+          <div class="batch-content">
+            <label for="batch-names-input">Paste names (one per line)</label>
+            <textarea
+              id="batch-names-input"
+              rows="4"
+              placeholder="Aarav&#10;Priya Sharma&#10;Rohan&#10;Mom &amp; Dad"
+            ></textarea>
+            <div class="batch-toolbar">
+              <span class="batch-count" id="batch-count">0 links ready</span>
+              <span class="copy-wrap">
+                <button
+                  type="button"
+                  id="copy-all-btn"
+                  class="btn btn-subtle btn-sm copy-button"
+                  command="--copy"
+                  commandfor="batch-copy-buffer"
+                  aria-label="Copy all generated links"
+                >
+                  <svg class="icon-copy" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="9" y="9" width="13" height="13" rx="2"/>
+                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                  </svg>
+                  <svg class="icon-check" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M20 6 9 17l-5-5"/>
+                  </svg>
+                  <span>Copy all</span>
+                </button>
+                <span class="copy-tip" role="status"></span>
+              </span>
+            </div>
+            <textarea id="batch-copy-buffer" class="sr-only" readonly tabindex="-1" aria-hidden="true"></textarea>
+            <ul class="batch-list" id="batch-list" aria-label="Generated links"></ul>
+          </div>
+        </details>
+      </div>
+    </div>
+  </dialog>
+
+  <script src="app.js" defer></script>
+</body>
+</html>

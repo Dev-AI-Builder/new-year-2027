@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Happy New Year 2027</title>
+  <meta name="robots" content="noindex">
+  <script>
+    (function () {
+      // Known GitHub Pages project repo bases where site lives at /<repo>/<name>.
+      // When deployed at a user site (<user>.github.io), baseSegments is 0 (/<name>).
+      var knownRepoBases = ['new-year-2027', 'happy-new-year-2027'];
+      var l = window.location;
+      var parts = l.pathname.split('/').filter(Boolean);
+      var baseSegments = 0;
+
+      if (l.hostname.endsWith('.github.io') && parts.length > 0 && knownRepoBases.indexOf(parts[0].toLowerCase()) !== -1) {
+        baseSegments = 1;
+      }
+
+      var basePath = '/' + parts.slice(0, baseSegments).join('/');
+      if (basePath.length > 1) basePath += '/';
+
+      var slug = parts.slice(baseSegments).join('/');
+      if (!slug || slug.toLowerCase() === 'index.html' || slug.toLowerCase() === '404.html') {
+        l.replace(basePath + l.search + l.hash);
+        return;
+      }
+
+      var existingSearch = l.search ? '&' + l.search.slice(1) : '';
+      var target = basePath + '?__p=' + encodeURIComponent('/' + slug) + existingSearch + l.hash;
+      l.replace(target);
+    })();
+  </script>
+</head>
+<body style="background:#090d16;color:#f7f3ea;font-family:system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;margin:0;">
+  <p>Opening your New Year 2027 wish&hellip;</p>
+</body>
+</html>
